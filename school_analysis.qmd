@@ -1,8 +1,9 @@
 ---
 title: "SDS 192 Mini-Project 3"
 subtitle: "SDS 192"
-author: 
-- name: Lindsay Poirier
+author:
+- name:
+    literal: "Caitlyn Kim, Lily Schroeder, Annabelle Daniels"
   affiliation: Smith College
 date: "`r format(Sys.Date(), '%B %e, %Y')`"
 editor: 
@@ -83,7 +84,7 @@ schl_loc <- read.csv("Public_School_Locations_2021-22.csv")|>
 
 schl_map <- leaflet(width = "100%") |>
   setView(lat = 29.86, lng = -95.39, zoom = 10) |>
-  addProviderTiles("CartoDB.Positron") |>
+  addProviderTiles("Esri.WorldGrayCanvas") |>
   addCircleMarkers(data = schl_loc,
                    radius = 3,
                    stroke = FALSE,
@@ -174,7 +175,7 @@ get_race_from_abbr <- function(race) {
 
 get_census_data <- function(county, race){
   
-  county_abbr <- get_county_abbr(county) 
+  county_abbr <- sprintf("%03d", get_county_abbr(county)) 
   state_abbr <- get_state_abbr(county)
   
   census_tracts <- get_decennial(geography = "tract",
@@ -251,20 +252,20 @@ create_plot <- function(county){
   
   county_tot_enr_calc <-
     crdc_join_county |>
-    mutate(tot_hi_m = sum(SCH_ENR_HI_M),
-         tot_hi_f = sum(SCH_ENR_HI_F),
-         tot_am_m = sum(SCH_ENR_AM_M),
-         tot_am_f = sum(SCH_ENR_AM_F),
-         tot_as_m = sum(SCH_ENR_AS_M),
-         tot_as_f = sum(SCH_ENR_AS_F),
-         tot_bl_m = sum(SCH_ENR_BL_M),
-         tot_bl_f = sum(SCH_ENR_BL_F),
-         tot_hp_m = sum(SCH_ENR_HP_M),
-         tot_hp_f = sum(SCH_ENR_HP_F),
-         tot_wh_m = sum(SCH_ENR_WH_M),
-         tot_wh_f = sum(SCH_ENR_WH_F),
-         tot_tr_m = sum(SCH_ENR_TR_M),
-         tot_tr_f = sum(SCH_ENR_TR_F)) |>
+    mutate(tot_hi_m = sum(SCH_ENR_HI_M[!duplicated(COMBOKEY)]),
+         tot_hi_f = sum(SCH_ENR_HI_F[!duplicated(COMBOKEY)]),
+         tot_am_m = sum(SCH_ENR_AM_M[!duplicated(COMBOKEY)]),
+         tot_am_f = sum(SCH_ENR_AM_F[!duplicated(COMBOKEY)]),
+         tot_as_m = sum(SCH_ENR_AS_M[!duplicated(COMBOKEY)]),
+         tot_as_f = sum(SCH_ENR_AS_F[!duplicated(COMBOKEY)]),
+         tot_bl_m = sum(SCH_ENR_BL_M[!duplicated(COMBOKEY)]),
+         tot_bl_f = sum(SCH_ENR_BL_F[!duplicated(COMBOKEY)]),
+         tot_hp_m = sum(SCH_ENR_HP_M[!duplicated(COMBOKEY)]),
+         tot_hp_f = sum(SCH_ENR_HP_F[!duplicated(COMBOKEY)]),
+         tot_wh_m = sum(SCH_ENR_WH_M[!duplicated(COMBOKEY)]),
+         tot_wh_f = sum(SCH_ENR_WH_F[!duplicated(COMBOKEY)]),
+         tot_tr_m = sum(SCH_ENR_TR_M[!duplicated(COMBOKEY)]),
+         tot_tr_f = sum(SCH_ENR_TR_F[!duplicated(COMBOKEY)])) |>
   select(-SCH_ENR_HI_M,
          -SCH_ENR_HI_F,
          -SCH_ENR_AM_M,
@@ -304,7 +305,7 @@ create_plot <- function(county){
     scale_y_continuous(labels = scales::label_number()) +
     labs(title = paste("Percent of Students Mechanically Restrained",
                        get_county_name(county),
-                       "2021-2022"),
+                       "2020-2021"),
          x = "Race",
          y = "Percent Mechanically Restrained",
          fill = "Gender")
@@ -346,7 +347,7 @@ create_map <- function(county, race) {
   #dataset with metric, enrollment, and metric percentages per public school from input county
   schl_and_metric_df <- left_join(students_restrained_df, enroll_schl_df, by = "COMBOKEY") |>
     mutate(
-      total_restrained = rowSums(across((starts_with(metric_phrase))), na.rm = TRUE), 
+      total_restrained = rowSums(across((starts_with(metric_phrase))), na.rm = FALSE), 
       total_enrolled = rowSums(across((starts_with(enrolled_phrase))), na.rm = TRUE),
       restrained_perc = (total_restrained/total_enrolled)*100)
 
@@ -366,7 +367,7 @@ create_map <- function(county, race) {
 
   metric_map <- leaflet(width = "100%") |>
     setView(lat = county_lat_long[2], lng = county_lat_long[1], zoom = 9.4) |>
-    addProviderTiles("CartoDB.Positron")|>
+    addProviderTiles("Esri.WorldGrayCanvas")|>
     addPolygons(data = race_tracts,
                weight = 1,
                color = "black",
@@ -459,7 +460,7 @@ fulton_schl <- left_join(fulton_BL_students_restraint_df, fulton_BL_enroll_schl,
 
 schl_map <- leaflet(width = "100%") |>
   setView(lat = 33.8, lng = -84.39, zoom = 9.4) |>
-  addProviderTiles("CartoDB.Positron")
+  addProviderTiles("Esri.WorldGrayCanvas")
 
 fulton_bl_tracts <- get_census_data(13121, "_BL_")
 
@@ -518,7 +519,7 @@ print(map_list)
 
 base_map <- leaflet(width = "100%") |>
     setView(lat = 0, lng = 0, zoom = 0) |>
-    addProviderTiles(providers$CartoDB.Positron)
+    addProviderTiles(providers$Esri.WorldGrayCanvas)
 base_map
 ```
 
@@ -534,8 +535,10 @@ print(htmltools::tagList(map_list))
 
 # Blog post
 
-For this analysis, we chose to focus on mechanical restraint in Harris County, Texas (county in Texas with the highest total Black or African American population). For the plot, we examined how the percent of students that were mechanically restrained differed across race and gender. For the map, we examined the percent of Black or African American students throughout Harris County. In addition to this, we also showcased the percent of Black or African American students that were mechanically restrained at each school in the county. 
+For this analysis, we chose to focus on mechanical restraint in Harris County, Texas (county in Texas with the highest total Black or African American population) during the 2020-21 school year. For the plot, we examined how the percent of students that were mechanically restrained differed across race and gender. For the map, we examined the percent of the population that is Black or African American throughout Harris County. In addition to this, we also showcased the percent of Black or African American students that were mechanically restrained at each school in the county. Going in, we expected low reports of restraint because we thought schools may not want to share that information.
 
-When looking at the plot, in Harris County, Texas the race and gender with the highest percent of students mechanically restrained was Hispanic or Latino male. The second highest race and gender was Black or African American Females. When comparing these percentages to White students, it appears that they are almost double. This suggests that there may be racial disparities occurring for (Hispanic or Latino and Black and African American) students with the use of mechanical restraint in the county. When looking at the map, there are many schools that appear white (0.0 - 0.2) or grey (NA) when looking at mechanical restraint percentages. This showcases that there is not a lot of data related to mechanical restraint in this county. However, in one instance, there is a school (circle) that is of a darker blue shade (0.8 - 1.0). This may suggest that there are instances of racial discrimination occurring at this particular school in Harris County. 
+When looking at the plot, the race and gender with the highest percent of students mechanically restrained was Hispanic or Latino males (0.0039%). The second highest was Black or African American females (0.0035%). These percentages are about double that of White females (0.0019%), but they come from very small numbers: 7 Hispanic or Latino males, 2 Black or African American females, and 1 White female. In total, only 14 students were reported as mechanically restrained, across 9 schools. Because one more case could change these percentages a lot, we cannot conclude that there is a racial disparity from this data alone. When looking at the map, one school appears in a darker blue shade (0.8 - 1.0). However, this represents 1 out of 119 Black or African American students, so it is not enough to suggest a pattern at that school.
 
-When thinking about our plot, it is clear that there are higher percentages of mechanical restraint occurring for Hispanic or Latino males and Black or African American females. In addition to this, through looking at our map, though there is not a lot of data related to mechanical restraint in Harris county, there are some schools in tracts (North and South of Houston) that have high population percentages for Black and African Americans. When looking at the CRDC datasets, it is important to note that specific schools are excluded. The dataset does not include schools that are not receiving federal assistance from the CRDC. On the United States Department of Education website, it says tribal schools “are not required to collect and submit data to the CRDC.” In addition to this, schools in United States territories are also excluded from the dataset as they are not required to submit data to the CRDC. When looking at the Restraint and Seclusion dataset, gender is only split into two categories “M” (male) and “F” (female). The dataset fails to include all gender identities, such as transgender and nonbinary. A benefit of these datasets is they can be used to highlight disparities in schools. With clear data on specific issues, more funding and resources can be given to schools that need assistance. Though the dataset was created to aid in prohibiting discrimination, it is harmful because it does not include representation for all people. Specific groups of students, like transgender and nonbinary students, may not receive help or be recognized because they are excluded from the dataset.
+What stood out the most was how much data is missing. Out of 1,106 schools, 372 did not have a usable count. Most of these (347) were suppressed by the Department of Education because of data quality concerns, including every Houston ISD school in the dataset. The low numbers matched what we expected, but our data cannot tell us why they are low. Schools may be underreporting, and a [2019 GAO report](https://www.gao.gov/products/GAO-19-551R) found that some large districts across the country incorrectly reported zero incidents. COVID-19 also meant that many students were not in school in person that year.
+
+When looking at the CRDC datasets, it is also important to note who is excluded. Our metric does not include students with disabilities served under IDEA, who are counted separately. Gender is only split into two categories, "M" (male) and "F" (female), so transgender and nonbinary students may not be recognized. A benefit of these datasets is they can be used to highlight disparities in schools, so that more funding and resources can be given to schools that need assistance. However, they can also be harmful if missing data is mistaken for proof that restraint is not happening. For Harris County, the missing data is just as important as the numbers that were reported.
