@@ -1,11 +1,10 @@
 # Mechanical Restraint in Harris County, TX Schools
  
 An R analysis of who is mechanically restrained in Harris County public schools, using 2020-21 data from the U.S. Department of Education's Civil Rights Data Collection (CRDC).
- 
-<img width="798" height="401" alt="Zoomed in Map View" src="https://github.com/user-attachments/assets/fa4b36ed-23e5-4a2a-9447-a0d3dd3d4883" />
 
 <img width="798" height="400" alt="Map of Harris County" src="https://github.com/user-attachments/assets/2bc4c991-a123-4947-9a78-5e314406591b" />
-
+ 
+<img width="798" height="401" alt="Zoomed in Map View" src="https://github.com/user-attachments/assets/fa4b36ed-23e5-4a2a-9447-a0d3dd3d4883" />
  
 ## Question
  
